@@ -13,8 +13,8 @@ These shortcuts match my i3 configuration. **Super** is the Windows logo key. Ho
 
 ## First session
 
-1. **Start.** Turn on the computer. At the login screen, select **i3** in the session menu if needed, then sign in. A plain background with a bar at the bottom is a normal desktop.
-2. **Get oriented.** The blue button at the bottom left marks the active workspace. Click a name or press `Super + 1` through `Super + 8`. Empty workspaces are available immediately. Selecting one does not launch an application.
+1. **Start.** Turn on the computer. At the login screen, select **i3** in the session menu if needed, then sign in. A plain background with a bar at the top is a normal desktop.
+2. **Get oriented.** The blue button at the top left marks the active workspace. Click a name or press `Super + 1` through `Super + 8`. Empty workspaces are available immediately. Selecting one does not launch an application.
 3. **Open an app.** Press `Super + D`, type its name and press Enter. Press Esc to cancel. For a terminal, press `Super + Enter`.
 4. **Work.** Use `Super + arrows` to select a nearby window or `Alt + Tab` to search all open windows. In the search menu, type part of a title and press Enter.
 5. **Take a break.** Press `Super + Esc` to lock. Type your login password and press Enter to unlock, even if there is no visible password field.
@@ -30,7 +30,7 @@ In US mode, hold **Right Alt** and press **A, E, I, O, U** for **à, è, ì, ò,
 
 ## Layouts
 
-Window titles and the labels in tabbed and stacking layouts use **Hack 14 pt**. To adjust them, edit the top-level `font pango:Hack 14` line in `~/.config/i3/config` and press `Super + Shift + C`. The separate font inside the `bar` block controls the bottom bar. Konsole uses a thin border in ordinary split mode, so its title appears when grouped in tabs or a stack.
+Window titles and the labels in tabbed and stacking layouts use **Hack 14 pt**. To adjust them, edit the top-level `font pango:Hack 14` line in `~/.config/i3/config` and press `Super + Shift + C`. The separate font inside the `bar` block controls the top bar. Konsole uses a thin border in ordinary split mode, so its title appears when grouped in tabs or a stack.
 
 | Shortcut | Layout | Effect |
 |---|---|---|
@@ -116,6 +116,23 @@ Some apps open on assigned workspaces. If Obsidian disappears after launch, chec
 
 Keep workspace 3 for longer AI sessions. The popup works independently from any workspace. To close it, focus it and press `Super + Shift + Q`. Both layouts start only on request. With exactly two top-level tiled windows, Dev gives the left one 65% of the width and Docs gives it 55%. Existing complex arrangements are preserved. Wait for the first application to open before switching workspaces.
 
+## Sticky notes with Xpad
+
+Xpad stores its notes separately from Obsidian. Only these instructions belong in the vault. The i3 configuration makes Xpad windows float and stay visible across workspaces on their monitor. No login launch was added.
+
+Install Xpad and open a first note from a terminal in i3.
+
+```sh
+sudo pacman -S --needed xpad && i3-msg restart && xpad --new
+```
+
+| Shortcut | Action |
+|---|---|
+| `Super + Z` | Toggle existing notes. |
+| `Super + Shift + Z` | Create a new sticky note. |
+
+Use `xpad --show` to bring back hidden notes or `xpad --quit` to exit. See the [Xpad manual](https://man.archlinux.org/man/xpad.1.en).
+
 ## Applications and tools
 
 | Shortcut | Action |
@@ -147,7 +164,7 @@ In Zsh, use `Ctrl + R` to search history, `Ctrl + T` to insert a file path and `
 3. Enter the password if prompted and confirm. An asterisk marks an active connection. Press Esc to leave the list.
 4. If Wi-Fi is off, right-click the network icon and enable Wi-Fi, or run `nmcli radio wifi on`.
 
-At login, dex starts the native `nm-applet`. If its icon is missing, `Super + N` works independently. Run `nmcli device status` to check the network interfaces.
+At login, dex starts the native `nm-applet` through `~/.config/autostart/nm-applet.desktop`. The i3 launcher uses the light icons from `breeze-dark` on the dark top bar. The GTK override lives in `~/.config/i3/nm-tray/gtk-3.0/settings.ini`. To refresh just the tray applet, run `sh ~/.config/i3/nm-tray.sh --restart`. NetworkManager continues running. If its icon is missing, `Super + N` works independently. Run `nmcli device status` to check the network interfaces.
 
 ### Philips 275E1 at home
 
@@ -169,9 +186,15 @@ Save your work, log out with `Super + Shift + E`, confirm and select i3 at login
 
 Some applications choose their own colours. If Obsidian stays light, open Settings → Appearance → Base color scheme and select Dark. In LibreWolf, select the Dark theme under Add-ons and Themes. This affects the browser interface. Websites may still choose their own colours.
 
-## Reading the bottom bar
+### GTK icon contrast
 
-The bar uses **Hack 14 pt**, the same font and size as Konsole. The left side shows workspaces. Light blue marks the focused one, dark blue marks an occupied workspace, and grey marks an empty one. The focused colour takes priority. A red highlight means a window requests attention.
+For light icons on dark surfaces, both `~/.config/xsettingsd/xsettingsd.conf` and `~/.config/gtk-3.0/settings.ini` select `breeze-dark`. XSettings takes precedence during the session. The Xpad toolbar has a dark background and light icons in `~/.config/gtk-3.0/gtk.css`. The paper colour and auto-hide preference stay unchanged.
+
+Run `sh ~/.config/i3/refresh-icons.sh` to reload XSettings, restart the network applet and reopen Xpad if running. Check for `breeze-dark` in the output. The original settings are in `~/.config/i3/backup-gtk-contrast/`.
+
+## Reading the top bar
+
+The top bar uses **Hack 16 pt**. Window titles remain at **Hack 14 pt**. To move the bar back down, change `position top` to `position bottom` inside the `bar` block in `~/.config/i3/config`. To restore the smaller text, change only that block’s font to `font pango:Hack 14`. Apply with `Super + Shift + R`. The left side shows workspaces. Light blue marks the focused one, dark blue marks an occupied workspace, and grey marks an empty one. The focused colour takes priority. A red highlight means a window requests attention.
 
 The right side updates every three seconds. Here is an example, with illustrative numbers.
 
