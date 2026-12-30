@@ -1,0 +1,40 @@
+#!/bin/sh
+set -eu
+case "${0##*/}" in
+  batteria-casa) set -- 75 80 ;;
+  batteria-viaggio) set -- 0 100 ;;
+  *) exit 2 ;;
+esac
+sudo /bin/sh -eu -s -- "$@" <<'ROOT'
+base=/sys/class/power_supply/BAT0
+lo=$base/charge_control_start_threshold
+hi=$base/charge_control_end_threshold
+cfg=/etc/tmpfiles.d/80-batteria-bat0.conf
+oldlo=$(cat "$lo")
+oldhi=$(cat "$hi")
+if [ -e "$cfg" ] && ! grep -qx '# batteria-casa / batteria-viaggio' "$cfg"; then
+    echo "Configurazione preesistente, operazione annullata." >&2
+    exit 1
+fi
+tmp=$(mktemp "$cfg.XXXXXX")
+rollback() {
+    rm -f "$tmp"
+    printf '%s\n' 100 > "$hi"
+    printf '%s\n' "$oldlo" > "$lo"
+    printf '%s\n' "$oldhi" > "$hi"
+}
+trap rollback EXIT
+trap 'exit 1' INT TERM HUP
+printf '# batteria-casa / batteria-viaggio\nw %s - - - - %s\nw %s - - - - %s\n' "$lo" "$1" "$hi" "$2" > "$tmp"
+chmod 644 "$tmp"
+if [ "$oldhi" -le "$1" ]; then printf '%s\n' 100 > "$hi"; fi
+printf '%s\n' "$1" > "$lo"
+printf '%s\n' "$2" > "$hi"
+if [ "$(cat "$lo")" != "$1" ] || [ "$(cat "$hi")" != "$2" ]; then
+    echo "Soglie rifiutate dal dispositivo." >&2
+    exit 1
+fi
+mv -f "$tmp" "$cfg"
+trap - EXIT
+printf 'Soglie verificate e salvate per il riavvio: %s%% / %s%%\n' "$1" "$2"
+ROOT
